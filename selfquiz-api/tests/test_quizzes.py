@@ -11,6 +11,7 @@ from httpx import AsyncClient
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
+from app import claude as claude_module
 from app.api_keys import anthropic_client
 from app.claude import FALLBACK_BETA, MODEL, GeneratedQuestion
 from app.main import app
@@ -48,12 +49,30 @@ class FakeMessages:
     def __init__(self) -> None:
         self.result: SimpleNamespace | Exception = response(text_block(quiz_json(question(1))))
         self.calls: list[dict[str, Any]] = []
+        self.count_calls: list[dict[str, Any]] = []
+        self.count_result: int | Exception = 1000
+        self.context_window = 1_000_000
 
     async def create(self, **kwargs: Any) -> SimpleNamespace:
         self.calls.append(kwargs)
         if isinstance(self.result, Exception):
             raise self.result
         return self.result
+
+    async def count_tokens(self, **kwargs: Any) -> SimpleNamespace:
+        self.count_calls.append(kwargs)
+        if isinstance(self.count_result, Exception):
+            raise self.count_result
+        return SimpleNamespace(input_tokens=self.count_result)
+
+    async def retrieve_model(self, model_id: str) -> SimpleNamespace:
+        return SimpleNamespace(id=model_id, max_input_tokens=self.context_window)
+
+
+def fake_client(claude: FakeMessages) -> SimpleNamespace:
+    return SimpleNamespace(
+        beta=SimpleNamespace(messages=claude), models=SimpleNamespace(retrieve=claude.retrieve_model)
+    )
 
 
 @pytest.fixture
@@ -64,7 +83,8 @@ def claude() -> FakeMessages:
 @pytest.fixture
 async def client(engine, claude) -> AsyncIterator[AsyncClient]:
     use_engine(app, engine)
-    app.dependency_overrides[anthropic_client] = lambda: SimpleNamespace(beta=SimpleNamespace(messages=claude))
+    claude_module.context_windows.clear()
+    app.dependency_overrides[anthropic_client] = lambda: fake_client(claude)
     async with logged_in_client(app) as client:
         yield client
     app.dependency_overrides.clear()
@@ -358,8 +378,8 @@ async def test_list_shows_newest_first_without_questions(client, engine):
     quizzes = result.json()
     assert [quiz["topic"] for quiz in quizzes] == ["Uus", "Keskmine", "Vana"]
     assert set(quizzes[0]) == {
-        "id", "title", "topic", "language", "question_count", "difficulty", "model", "created_at", "tags",
-        "last_result",
+        "id", "title", "topic", "material", "language", "question_count", "difficulty", "model", "created_at",
+        "tags", "last_result",
     }
 
 

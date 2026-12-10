@@ -14,6 +14,8 @@ in English and Estonian.
 
 - **New quiz** — topic, title, difficulty (beginner, intermediate, expert), 1–20 questions and optional
   instructions for Claude; earlier topics are suggested as you type
+- **Materials** — upload a PDF, text or Markdown file (up to 20 MB) or paste text, and create quizzes from it;
+  questions then come only from the material, with explanations pointing to where the answer is
 - **Questions** — four options each, exactly one correct; every option has an explanation of why it is right or
   wrong, shown after you answer or press **Show answer**
 - **Quizzes** — list with title, topic, difficulty, tags and your last result; filter by tag, rename, delete
@@ -71,14 +73,14 @@ docker compose down            # stop (data is kept)
 
 ```
 browser ──▶ localhost:3002 ──▶ ui (nginx :8080) ──/api──▶ api (FastAPI :8000) ──▶ Claude API
-                                                     └── /data  ◀ ./data (SQLite)
+                                                     └── /data  ◀ ./data (SQLite + materials)
 ```
 
 ## Data and privacy
 
-- All data is in `./data/` (not in git): the SQLite database `selfquiz.db`.
+- All data is in `./data/` (not in git): the SQLite database `selfquiz.db` and uploaded materials in `files/`.
 - Nothing leaves your machine except requests to the Anthropic API when a quiz is created: the topic, difficulty,
-  question count, language and your instructions. See Anthropic's terms and privacy policy for how they handle API
+  question count, language, your instructions and, for a quiz from material, the whole material file. See Anthropic's terms and privacy policy for how they handle API
   data.
 - The app listens on `127.0.0.1` only and has no HTTPS. Do not expose it to the internet as is.
 - Back up by copying `data/` while the app is stopped:
@@ -97,7 +99,7 @@ Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node.js and npm
 
 ```bash
 cp .env.example .env
-mkdir -p data
+mkdir -p data/files
 
 cd selfquiz-api
 uv run --env-file ../.env alembic upgrade head
@@ -115,7 +117,7 @@ not run both at the same time (SQLite).
 ```
 selfquiz-api/    FastAPI backend (app/, alembic/ migrations, tests/)
 selfquiz-ui/     Vue frontend (src/views/, src/components/, src/i18n/ translations)
-data/            SQLite database (created on first start, not in git)
+data/            SQLite database and uploaded materials (created on first start, not in git)
 ```
 
 ## Third-party services

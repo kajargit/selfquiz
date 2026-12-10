@@ -7,8 +7,11 @@ import type {
   AttemptMode,
   AttemptSummary,
   CurrentUser,
+  Material,
   Quiz,
   QuizCreate,
+  QuizEstimate,
+  QuizEstimateRequest,
   QuizSummary,
   QuizUpdate,
   SetupStatus,
@@ -70,6 +73,9 @@ export const checkAnthropicKey = () =>
 export const createQuiz = (quiz: QuizCreate) =>
   http.post<Quiz>('/quizzes', quiz).then(r => r.data)
 
+export const estimateQuiz = (request: QuizEstimateRequest) =>
+  http.post<QuizEstimate>('/quizzes/estimate', request).then(r => r.data)
+
 export const listQuizzes = () =>
   http.get<QuizSummary[]>('/quizzes').then(r => r.data)
 
@@ -93,6 +99,28 @@ export const listAttempts = () =>
 
 export const getAttempt = (id: number) =>
   http.get<AttemptDetail>(`/attempts/${id}`).then(r => r.data)
+
+export const listMaterials = () =>
+  http.get<Material[]>('/materials').then(r => r.data)
+
+export function uploadMaterial(file: File, name: string | null) {
+  const form = new FormData()
+  form.append('file', file)
+  if (name) form.append('name', name)
+  return http.post<Material>('/materials', form).then(r => r.data)
+}
+
+export const createTextMaterial = (name: string, text: string) =>
+  http.post<Material>('/materials/text', { name, text }).then(r => r.data)
+
+export const renameMaterial = (id: number, name: string) =>
+  http.patch<Material>(`/materials/${id}`, { name }).then(r => r.data)
+
+export const deleteMaterial = (id: number) =>
+  http.delete(`/materials/${id}`).then(() => undefined)
+
+export const materialFileUrl = (id: number, download = false) =>
+  `/api/materials/${id}/file${download ? '?download=true' : ''}`
 
 export const listTags = () =>
   http.get<string[]>('/tags').then(r => r.data)

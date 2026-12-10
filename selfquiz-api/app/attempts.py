@@ -32,7 +32,7 @@ class AttemptQuiz(BaseModel):
 
     id: int
     title: str
-    topic: str
+    topic: str | None
     tags: list[str] = Field(validation_alias="tag_names")
 
 

@@ -3,7 +3,6 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { fmtDateTime, t } from '../i18n'
 import { useQuizList } from '../composables/useQuizList'
-import { useNewQuiz } from '../composables/useNewQuiz'
 import { useTagFilter } from '../composables/useTagFilter'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import Icon from '../components/Icon.vue'
@@ -11,7 +10,6 @@ import { tagColorClass } from '../tagColors'
 import type { QuizSummary } from '../types'
 
 const { quizzes, loading, loadError, deleting, deleteError, load, remove, clearDeleteError } = useQuizList()
-const { openNewQuiz } = useNewQuiz()
 
 const quizToDelete = ref<QuizSummary | null>(null)
 
@@ -44,9 +42,9 @@ onMounted(load)
 <template>
   <header class="page-header">
     <h1>{{ t('home.title') }}</h1>
-    <button type="button" class="btn-primary btn-with-icon" @click="openNewQuiz">
+    <RouterLink :to="{ name: 'new-quiz' }" class="btn-primary btn-with-icon">
       <Icon name="plus" :size="16" /> {{ t('nav.newQuiz') }}
-    </button>
+    </RouterLink>
   </header>
 
   <div v-if="allTags.length" class="tag-filter" role="group" :aria-label="t('home.filter')">
@@ -81,7 +79,10 @@ onMounted(load)
       <RouterLink :to="{ name: 'quiz', params: { id: quiz.id } }" class="quiz-card-link">
         <span class="quiz-card-heading">
           <span class="quiz-card-title">{{ quiz.title }}</span>
-          <span class="quiz-topic">{{ quiz.topic }}</span>
+          <span v-if="quiz.topic" class="quiz-topic">{{ quiz.topic }}</span>
+          <span v-if="quiz.material" class="quiz-topic quiz-material">
+            <Icon name="file" :size="14" /> {{ quiz.material.name }}
+          </span>
         </span>
         <span v-if="quiz.tags.length" class="quiz-list-tags">
           <span v-for="tag in quiz.tags" :key="tag" class="tag-pill tag-pill--small" :class="tagColorClass(tag)">

@@ -65,6 +65,25 @@ class ApiKey(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
 
 
+class Material(Base):
+    __tablename__ = "materials"
+    __table_args__ = (
+        CheckConstraint("length(trim(name)) > 0", name="name_not_blank"),
+        CheckConstraint("size_bytes > 0", name="size_positive"),
+        CheckConstraint("page_count IS NULL OR page_count > 0", name="page_count_positive"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = user_fk()
+    name: Mapped[str] = mapped_column(String(200))
+    original_filename: Mapped[str | None] = mapped_column(String(255))
+    stored_filename: Mapped[str] = mapped_column(String(64), unique=True)
+    media_type: Mapped[str] = mapped_column(String(50))
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    page_count: Mapped[int | None] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
 quiz_tags = Table(
     "quiz_tags",
     Base.metadata,
@@ -90,14 +109,15 @@ class Quiz(Base):
     __tablename__ = "quizzes"
     __table_args__ = (
         CheckConstraint("length(trim(title)) > 0", name="title_not_blank"),
-        CheckConstraint("length(trim(topic)) > 0", name="topic_not_blank"),
+        CheckConstraint("topic IS NULL OR length(trim(topic)) > 0", name="topic_not_blank"),
         CheckConstraint("difficulty IN ('beginner', 'intermediate', 'expert')", name="difficulty_valid"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = user_fk()
     title: Mapped[str] = mapped_column(String(200))
-    topic: Mapped[str] = mapped_column(String(200))
+    topic: Mapped[str | None] = mapped_column(String(200))
+    material_id: Mapped[int | None] = mapped_column(ForeignKey("materials.id", ondelete="SET NULL"), index=True)
     language: Mapped[str] = mapped_column(String(2))
     question_count: Mapped[int] = mapped_column(Integer)
     difficulty: Mapped[str] = mapped_column(String(20))
@@ -111,6 +131,7 @@ class Quiz(Base):
     tags: Mapped[list[Tag]] = relationship(
         secondary=quiz_tags, order_by=Tag.key, lazy="selectin", passive_deletes=True
     )
+    material: Mapped[Material | None] = relationship(lazy="selectin")
     attempts: Mapped[list["Attempt"]] = relationship(
         back_populates="quiz",
         order_by="Attempt.id",

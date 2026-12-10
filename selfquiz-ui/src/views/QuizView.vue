@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
+import { materialFileUrl } from '../api'
 import { fmtDateTime, t } from '../i18n'
 import { useQuiz } from '../composables/useQuiz'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
+import Icon from '../components/Icon.vue'
 import TagEditor from '../components/TagEditor.vue'
 import TitleEditor from '../components/TitleEditor.vue'
 import type { AttemptMode, Question } from '../types'
@@ -101,6 +103,11 @@ onMounted(loadTagSuggestions)
         {{ t(`difficulties.${quiz.difficulty}`) }} ·
         {{ fmtDateTime(quiz.created_at, { dateStyle: 'medium', timeStyle: 'short' }) }} ·
         <RouterLink :to="{ name: 'results', query: { quiz: quiz.id } }">{{ t('quiz.results') }}</RouterLink>
+      </p>
+      <p v-if="quiz.material" class="quiz-topic quiz-material">
+        <Icon name="file" :size="14" />
+        {{ t('quiz.material') }}:
+        <a :href="materialFileUrl(quiz.material.id)" target="_blank" rel="noopener">{{ quiz.material.name }}</a>
       </p>
       <p v-if="quiz.instructions" class="quiz-instructions">
         <span class="quiz-instructions-label">{{ t('quiz.instructions') }}:</span> {{ quiz.instructions }}

@@ -6,6 +6,7 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: sqlite+aiosqlite:////data/selfquiz.db
+      FILES_DIR: /data/files
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
     volumes:
       - ./data:/data

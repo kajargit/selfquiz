@@ -155,7 +155,7 @@ onMounted(load)
                 </td>
                 <td>
                   <span class="results-quiz-title">{{ attempt.quiz.title }}</span>
-                  <span class="quiz-topic">{{ attempt.quiz.topic }}</span>
+                  <span v-if="attempt.quiz.topic" class="quiz-topic">{{ attempt.quiz.topic }}</span>
                 </td>
                 <td>{{ t(`modes.${attempt.mode}`) }}</td>
                 <td class="results-number">

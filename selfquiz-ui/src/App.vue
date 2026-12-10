@@ -3,7 +3,6 @@ import { onMounted } from 'vue'
 import { RouterView } from 'vue-router'
 import AppRail from './components/AppRail.vue'
 import LoginView from './components/LoginView.vue'
-import NewQuizDialog from './components/NewQuizDialog.vue'
 import { t } from './i18n'
 import { checkSession, currentUser, sessionChecked } from './composables/useAuth'
 
@@ -20,6 +19,5 @@ onMounted(checkSession)
         <RouterView />
       </main>
     </div>
-    <NewQuizDialog />
   </template>
 </template>

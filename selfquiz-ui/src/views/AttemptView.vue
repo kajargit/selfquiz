@@ -46,7 +46,7 @@ watch(() => props.id, load, { immediate: true })
   <template v-else-if="attempt">
     <header class="quiz-header">
       <h1 class="title-heading">{{ attempt.quiz.title }}</h1>
-      <p class="quiz-topic">{{ attempt.quiz.topic }}</p>
+      <p v-if="attempt.quiz.topic" class="quiz-topic">{{ attempt.quiz.topic }}</p>
       <p class="quiz-list-meta">
         {{ fmtDateTime(attempt.finished_at ?? attempt.started_at, { dateStyle: 'medium', timeStyle: 'short' }) }} ·
         {{ t(`modes.${attempt.mode}`) }}

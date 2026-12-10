@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app import attempts, auth, quizzes, settings, tags
+from app import attempts, auth, materials, quizzes, settings, tags
 from app.auth import LOGIN_REQUIRED
 from app.config import get_settings
 from app.db import get_engine
@@ -18,7 +18,14 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="Selfquiz API", lifespan=lifespan)
 app.include_router(auth.router)
-for protected_router in (attempts.router, quizzes.router, quizzes.topics_router, settings.router, tags.router):
+for protected_router in (
+    attempts.router,
+    materials.router,
+    quizzes.router,
+    quizzes.topics_router,
+    settings.router,
+    tags.router,
+):
     app.include_router(protected_router, dependencies=LOGIN_REQUIRED)
 
 

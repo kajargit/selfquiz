@@ -7,6 +7,7 @@ for name, value in {
     os.environ.setdefault(name, value)
 
 from collections.abc import AsyncIterator, Iterator
+from pathlib import Path
 
 import pytest
 from httpx import AsyncClient
@@ -15,6 +16,14 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from app import auth
 from app.config import get_settings
 from tests.support import Clock, add_user, auth_app, client_for, create_engine_at
+
+
+@pytest.fixture(autouse=True)
+def files_dir(tmp_path, monkeypatch) -> Path:
+    path = tmp_path / "files"
+    path.mkdir()
+    monkeypatch.setenv("FILES_DIR", str(path))
+    return path
 
 
 @pytest.fixture(autouse=True)

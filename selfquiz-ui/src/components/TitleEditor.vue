@@ -5,7 +5,7 @@ import { t } from '../i18n'
 
 const TITLE_MAX_LENGTH = 200
 
-const props = defineProps<{ title: string; topic: string; disabled?: boolean }>()
+const props = defineProps<{ title: string; topic: string | null; disabled?: boolean }>()
 const emit = defineEmits<{ save: [title: string] }>()
 
 const editing = ref(false)
@@ -59,5 +59,5 @@ function save() {
       </button>
     </template>
   </div>
-  <p class="quiz-topic">{{ topic }}</p>
+  <p v-if="topic" class="quiz-topic">{{ topic }}</p>
 </template>

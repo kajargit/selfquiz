@@ -28,4 +28,4 @@ ENV PATH="/app/.venv/bin:$PATH" \
 USER selfquiz
 EXPOSE 8000
 
-CMD ["sh", "-c", "alembic upgrade head && exec fastapi run app/main.py --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "mkdir -p \"$FILES_DIR\" && alembic upgrade head && exec fastapi run app/main.py --host 0.0.0.0 --port 8000"]

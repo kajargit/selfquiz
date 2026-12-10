@@ -1,3 +1,4 @@
+import io
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
@@ -5,6 +6,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
+from pypdf import PdfWriter
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from app import auth
@@ -68,3 +70,14 @@ async def logged_in_client(app: FastAPI, username: str = TEST_USERNAME) -> Async
     async with client_for(app) as client:
         await log_in(client, username)
         yield client
+
+
+def pdf_bytes(pages: int = 1, password: str | None = None) -> bytes:
+    writer = PdfWriter()
+    for _ in range(pages):
+        writer.add_blank_page(200, 200)
+    if password is not None:
+        writer.encrypt(password, "owner", algorithm="RC4-128")
+    buffer = io.BytesIO()
+    writer.write(buffer)
+    return buffer.getvalue()

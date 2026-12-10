@@ -303,3 +303,58 @@ def test_quality_migration_removes_existing_quizzes_but_keeps_tags(tmp_path, mon
         ]
     engine.dispose()
     assert counts == [0, 0, 0, 1]
+
+
+def seed_quiz_at_0010(connection) -> None:
+    connection.execute(text("INSERT INTO users (id, username, password_hash) VALUES (1, 'alice', 'hash')"))
+    connection.execute(text(
+        "INSERT INTO quizzes (id, user_id, title, topic, language, question_count, difficulty, model) "
+        "VALUES (1, 1, 'Vana', 'Vana', 'et', 1, 'beginner', 'm')"
+    ))
+    connection.execute(text(
+        "INSERT INTO questions (id, quiz_id, position, text, options, correct_index, explanations) "
+        "VALUES (1, 1, 1, 'K?', '[\"a\",\"b\",\"c\",\"d\"]', 0, '[\"a\",\"b\",\"c\",\"d\"]')"
+    ))
+    connection.execute(text("INSERT INTO tags (id, user_id, name, key) VALUES (1, 1, 'vana', 'vana')"))
+    connection.execute(text("INSERT INTO quiz_tags (quiz_id, tag_id) VALUES (1, 1)"))
+    connection.execute(text("INSERT INTO attempts (id, quiz_id, question_ids, mode) VALUES (1, 1, '[1]', 'all')"))
+    connection.execute(text(
+        "INSERT INTO attempt_answers (attempt_id, question_id, chosen_index, is_correct) VALUES (1, 1, 0, 1)"
+    ))
+
+
+def test_migrations_keep_rows_that_reference_rebuilt_tables(tmp_path, monkeypatch):
+    url = database_url(tmp_path)
+    monkeypatch.setenv("DATABASE_URL", url)
+    config = Config(str(API_DIR / "alembic.ini"))
+    command.upgrade(config, "0010")
+    engine = create_engine(url.replace("+aiosqlite", ""))
+    with engine.begin() as connection:
+        seed_quiz_at_0010(connection)
+
+    command.upgrade(config, "head")
+
+    with engine.connect() as connection:
+        counts = [
+            connection.scalar(text(f"SELECT count(*) FROM {table}"))
+            for table in ("quizzes", "questions", "quiz_tags", "tags", "attempts", "attempt_answers")
+        ]
+    engine.dispose()
+    assert counts == [1, 1, 1, 1, 1, 1]
+
+
+def test_migration_fails_on_foreign_key_violation(tmp_path, monkeypatch):
+    url = database_url(tmp_path)
+    monkeypatch.setenv("DATABASE_URL", url)
+    config = Config(str(API_DIR / "alembic.ini"))
+    command.upgrade(config, "0010")
+    engine = create_engine(url.replace("+aiosqlite", ""))
+    with engine.begin() as connection:
+        seed_quiz_at_0010(connection)
+        connection.execute(text("INSERT INTO quiz_tags (quiz_id, tag_id) VALUES (1, 99)"))
+
+    with pytest.raises(RuntimeError, match="Foreign key violations"):
+        command.upgrade(config, "head")
+    with pytest.raises(RuntimeError, match="Foreign key violations"):
+        command.upgrade(config, "head")
+    engine.dispose()

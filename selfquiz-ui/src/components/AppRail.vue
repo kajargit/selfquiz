@@ -12,7 +12,8 @@ const route = useRoute()
 const menuOpen = ref(false)
 const userArea = ref<HTMLElement | null>(null)
 
-const quizzesActive = computed(() => route.name === 'home' || route.name === 'quiz')
+const quizzesActive = computed(() => route.name === 'home' || route.name === 'quiz' || route.name === 'new-quiz')
+const materialsActive = computed(() => route.name === 'materials')
 const resultsActive = computed(() => route.name === 'results' || route.name === 'attempt')
 const settingsActive = computed(() => route.name === 'settings')
 const initial = computed(() => props.username.charAt(0).toUpperCase())
@@ -48,6 +49,14 @@ onBeforeUnmount(() => {
     >
       <Icon name="list" />
       <span class="rail-label">{{ t('nav.quizzes') }}</span>
+    </RouterLink>
+    <RouterLink
+      :to="{ name: 'materials' }"
+      :class="['rail-item', { active: materialsActive }]"
+      :aria-current="materialsActive ? 'page' : undefined"
+    >
+      <Icon name="file" />
+      <span class="rail-label">{{ t('nav.materials') }}</span>
     </RouterLink>
     <RouterLink
       :to="{ name: 'results' }"

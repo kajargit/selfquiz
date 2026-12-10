@@ -19,14 +19,32 @@ export interface SetupStatus {
 
 export type Difficulty = 'beginner' | 'intermediate' | 'expert'
 
-export interface QuizCreate {
-  title: string
-  topic: string
+export interface QuizEstimateRequest {
+  topic: string | null
+  material_id: number | null
+  page_from: number | null
+  page_to: number | null
   question_count: number
   language: Language
   difficulty: Difficulty
   instructions: string | null
 }
+
+export interface QuizEstimate {
+  input_tokens: number
+  output_tokens_min: number
+  output_tokens_max: number
+  context_window: number
+  fits: boolean
+  cost_min_usd: number
+  cost_max_usd: number
+  prices_checked: string
+}
+
+export interface QuizCreate extends QuizEstimateRequest {
+  title: string
+}
+
 
 export interface AttemptResult {
   answered: number
@@ -38,7 +56,8 @@ export interface AttemptResult {
 export interface QuizSummary {
   id: number
   title: string
-  topic: string
+  topic: string | null
+  material: MaterialRef | null
   language: Language
   question_count: number
   difficulty: Difficulty
@@ -46,6 +65,21 @@ export interface QuizSummary {
   created_at: string
   tags: string[]
   last_result: AttemptResult | null
+}
+
+export interface MaterialRef {
+  id: number
+  name: string
+}
+
+export interface Material {
+  id: number
+  name: string
+  original_filename: string | null
+  media_type: string
+  size_bytes: number
+  page_count: number | null
+  created_at: string
 }
 
 export interface QuizUpdate {
@@ -88,7 +122,7 @@ export interface Quiz extends QuizSummary {
 export interface AttemptQuiz {
   id: number
   title: string
-  topic: string
+  topic: string | null
   tags: string[]
 }
 
